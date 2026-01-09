@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL Email Reading Practice - New Simulation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f2f2 0%, #d4e6e6 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            color: #0F6B6B;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #2a8c8c;
+            font-size: 15px;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0eaea;
+        }
+        
+        .timer {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0F6B6B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .timer.overdue {
+            color: #e74c3c;
+        }
+        
+        .progress-info {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .progress-item {
+            text-align: center;
+        }
+        
+        .progress-label {
+            font-size: 13px;
+            color: #2a8c8c;
+            margin-bottom: 5px;
+        }
+        
+        .progress-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0F6B6B;
+        }
+        
+        .container {
+            display: flex;
+            width: 100%;
+            min-height: 600px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e0eaea;
+            margin-bottom: 25px;
+        }
+        
+        .email-section {
+            flex: 1;
+            padding: 30px;
+            border-right: 3px dashed #d1eaea;
+            overflow-y: auto;
+            background-color: #F8F8F8;
+        }
+        
+        .questions-section {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background-color: #F8F8F8;
+        }
+        
+        .email-header {
+            background-color: #0F6B6B;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #0d5c5c;
+        }
+        
+        .email-header h1 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        
+        .email-metadata {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px 15px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        
+        .metadata-label {
+            font-weight: 600;
+            color: #b3d9d9;
+        }
+        
+        .metadata-value {
+            color: white;
+        }
+        
+        .email-body {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            line-height: 1.6;
+            color: #333;
+            font-size: 15px;
+            border: 1px solid #e0eaea;
+        }
+        
+        .email-body p {
+            margin-bottom: 15px;
+        }
+        
+        .question-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #0F6B6B;
+            border: 1px solid #e0eaea;
+        }
+        
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: #0F6B6B;
+            color: white;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-size: 15px;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 14px;
+            background-color: #f0f8f8;
+            border: 2px solid #d1eaea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #e8f4f4;
+            border-color: #0F6B6B;
+        }
+        
+        .option.selected {
+            background-color: #e0f0f0;
+            border-color: #0F6B6B;
+        }
+        
+        .option.correct {
+            background-color: #e8f7ef;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 1px #2ecc71;
+        }
+        
+        .option.incorrect {
+            background-color: #fdeded;
+            border-color: #e74c3c;
+        }
+        
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+        
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background-color: #2a8c8c;
+            color: white;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .option.correct .option-letter {
+            background-color: #2ecc71;
+        }
+        
+        .check-btn {
+            background-color: #0F6B6B;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+            border: 2px solid #0d5c5c;
+        }
+        
+        .check-btn:hover {
+            background-color: #0d5c5c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(15, 107, 107, 0.2);
+        }
+        
+        .check-btn:active {
+            transform: translateY(0);
+        }
+        
+        .check-btn.hidden {
+            display: none;
+        }
+        
+        .explanation {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background-color: #f8fcfc;
+            border-radius: 8px;
+            padding: 0 20px;
+            margin-top: 15px;
+            border: 1px solid #e0f0f0;
+        }
+        
+        .explanation.show {
+            max-height: 400px;
+            padding: 20px;
+        }
+        
+        .explanation h4 {
+            color: #0F6B6B;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        .explanation p {
+            color: #555;
+            line-height: 1.5;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .explanation-content {
+            display: block;
+        }
+        
+        .explanation-content.chinese {
+            display: none;
+        }
+        
+        .language-switch {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .lang-btn {
+            background-color: #e0f0f0;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #0F6B6B;
+            transition: all 0.2s;
+            border: 1px solid #cce0e0;
+        }
+        
+        .lang-btn:hover {
+            background-color: #d1eaea;
+        }
+        
+        .lang-btn.active {
+            background-color: #0F6B6B;
+            color: white;
+            border-color: #0d5c5c;
+        }
+        
+        .correct-answer {
+            color: #2ecc71;
+            font-weight: 600;
+            margin-top: 5px;
+            padding: 5px 10px;
+            background-color: #e8f7ef;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .incorrect-answer {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .score-display {
+            text-align: center;
+            padding: 15px;
+            background-color: #f0f8f8;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #0F6B6B;
+            font-size: 17px;
+            border: 1px solid #d1eaea;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background-color: #0F6B6B;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid #0d5c5c;
+            min-width: 120px;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background-color: #0d5c5c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(15, 107, 107, 0.2);
+        }
+        
+        .nav-btn:disabled {
+            background-color: #a0c0c0;
+            border-color: #8ca8a8;
+            cursor: not-allowed;
+        }
+        
+        .submit-btn {
+            background-color: #e74c3c;
+            border-color: #c0392b;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            background-color: #c0392b;
+        }
+        
+        .submit-btn:disabled {
+            background-color: #e0a8a0;
+            border-color: #d1948c;
+        }
+        
+        .feedback-correct {
+            color: #2ecc71;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .feedback-incorrect {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .highlight {
+            background-color: #e8f4f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #0F6B6B;
+            font-weight: 500;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .email-body ul, .email-body ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .email-body li {
+            margin-bottom: 8px;
+        }
+        
+        .important-note {
+            background-color: #fff9e6;
+            border-left: 4px solid #ffcc00;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .section-title {
+            color: #0F6B6B;
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0f0f0;
+        }
+        
+        .current-passage {
+            font-size: 16px;
+            color: #0F6B6B;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                min-height: auto;
+            }
+            
+            .email-section, .questions-section {
+                width: 100%;
+                border-right: none;
+                border-bottom: 3px dashed #d1eaea;
+                max-height: 400px;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>📧 TOEFL Email Reading Practice - Simulation 2</h1>
+            <p>Read the emails and answer the questions. You have 3 minutes for both passages.</p>
+        </div>
+        
+        <div class="stats-container">
+            <div class="timer" id="timer">
+                <span>⏱️</span>
+                <span id="time-display">03:00</span>
+            </div>
+            
+            <div class="progress-info">
+                <div class="progress-item">
+                    <div class="progress-label">Current Passage</div>
+                    <div class="progress-value" id="current-passage">1/2</div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-label">Current Question</div>
+                    <div class="progress-value" id="current-question">1/2</div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-label">Answered</div>
+                    <div class="progress-value" id="answered-count">0/5</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Passage 1: Short Email - Software Update Notice -->
+        <div class="container" id="passage-1">
+            <div class="email-section">
+                <div class="section-title">📧 Email Reading</div>
+                <div class="current-passage">Passage 1 of 2 (Short Email - 2 questions)</div>
+                <div class="email-header">
+                    <h1>Software System Maintenance Announcement</h1>
+                    <div class="email-metadata">
+                        <div class="metadata-label">To:</div>
+                        <div class="metadata-value">all.employees@techcorp.com</div>
+                        
+                        <div class="metadata-label">From:</div>
+                        <div class="metadata-value">it.support@techcorp.com</div>
+                        
+                        <div class="metadata-label">Date:</div>
+                        <div class="metadata-value">March 5, 2025</div>
+                        
+                        <div class="metadata-label">Subject:</div>
+                        <div class="metadata-value">Scheduled System Maintenance This Weekend</div>
+                    </div>
+                </div>
+                
+                <div class="email-body">
+                    <p>Dear Colleagues,</p>
+                    
+                    <p>This is to inform you that our primary customer relationship management (CRM) system will undergo scheduled maintenance this weekend to implement critical security updates.</p>
+                    
+                    <p>The maintenance window is scheduled for <span class="highlight">Saturday, March 8, from 10:00 PM to Sunday, March 9, 6:00 AM</span> (Pacific Time). During this period, the CRM system will be completely unavailable for all users.</p>
+                    
+                    <p>Please ensure you save all work and log out of the system by <span class="highlight">9:45 PM on Saturday</span> to avoid data loss. The project management and email systems will remain operational throughout the maintenance period.</p>
+                    
+                    <p>If you have urgent customer issues that require system access during the maintenance window, please contact the emergency support line at extension 5555. We appreciate your understanding and cooperation.</p>
+                    
+                    <p>Best regards,<br>
+                    <strong>IT Support Team</strong><br>
+                    TechCorp Solutions</p>
+                </div>
+            </div>
+            
+            <div class="questions-section">
+                <div class="section-title">📝 Reading Comprehension Questions</div>
+                
+                <!-- Question 1 -->
+                <div class="question-container" id="question-1-1">
+                    <div class="question-title">
+                        <span class="question-number">1</span>
+                        <span>What is the scheduled maintenance window for the CRM system?</span>
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option" data-question="1" data-passage="1" data-option="A">
+                            <span class="option-letter">A</span>
+                            <span>Friday, March 7, 10:00 PM to Saturday, March 8, 6:00 AM</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="1" data-option="B">
+                            <span class="option-letter">B</span>
+                            <span>Saturday, March 8, 10:00 PM to Sunday, March 9, 6:00 AM</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="1" data-option="C">
+                            <span class="option-letter">C</span>
+                            <span>Sunday, March 9, 10:00 PM to Monday, March 10, 6:00 AM</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="1" data-option="D">
+                            <span class="option-letter">D</span>
+                            <span>Saturday, March 8, 9:00 PM to Sunday, March 9, 5:00 AM</span>
+                        </div>
+                    </div>
+                    
+                    <button class="check-btn hidden" data-question="1" data-passage="1">Check Answer</button>
+                    
+                    <div class="explanation" id="explanation-1-1">
+                        <div class="explanation-content english">
+                            <h4>📖 Explanation</h4>
+                            <p>Correct Answer: <span class="correct-answer">B. Saturday, March 8, 10:00 PM to Sunday, March 9, 6:00 AM</span></p>
+                            <p>The email clearly states: "The maintenance window is scheduled for Saturday, March 8, from 10:00 PM to Sunday, March 9, 6:00 AM (Pacific Time)." This is the exact time period mentioned in the email. Option A has the wrong dates, Option C has different dates, and Option D has different times.</p>
+                            <p><strong>Key evidence:</strong> The explicit statement about the maintenance window: "Saturday, March 8, from 10:00 PM to Sunday, March 9, 6:00 AM."</p>
+                        </div>
+                        
+                        <div class="explanation-content chinese">
+                            <h4>📖 题目解析</h4>
+                            <p>正确答案: <span class="correct-answer">B. 3月8日星期六晚上10:00至3月9日星期日早上6:00</span></p>
+                            <p>邮件明确说明："维护窗口计划于3月8日星期六晚上10:00至3月9日星期日早上6:00（太平洋时间）。"这是邮件中提到的确切时间段。选项A日期错误，选项C日期不同，选项D时间不同。</p>
+                            <p><strong>关键证据：</strong> 关于维护窗口的明确声明："3月8日星期六晚上10:00至3月9日星期日早上6:00。"</p>
+                        </div>
+                        
+                        <div class="language-switch">
+                            <button class="lang-btn active" data-lang="english" data-question="1" data-passage="1">English</button>
+                            <button class="lang-btn" data-lang="chinese" data-question="1" data-passage="1">中文</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question 2 -->
+                <div class="question-container hidden" id="question-1-2">
+                    <div class="question-title">
+                        <span class="question-number">2</span>
+                        <span>According to the email, what should employees do to avoid data loss?</span>
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option" data-question="2" data-passage="1" data-option="A">
+                            <span class="option-letter">A</span>
+                            <span>Back up all files to external drives</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="1" data-option="B">
+                            <span class="option-letter">B</span>
+                            <span>Save work and log out by 9:45 PM on Saturday</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="1" data-option="C">
+                            <span class="option-letter">C</span>
+                            <span>Complete all customer transactions before Friday</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="1" data-option="D">
+                            <span class="option-letter">D</span>
+                            <span>Use the project management system instead</span>
+                        </div>
+                    </div>
+                    
+                    <button class="check-btn hidden" data-question="2" data-passage="1">Check Answer</button>
+                    
+                    <div class="explanation" id="explanation-1-2">
+                        <div class="explanation-content english">
+                            <h4>📖 Explanation</h4>
+                            <p>Correct Answer: <span class="correct-answer">B. Save work and log out by 9:45 PM on Saturday</span></p>
+                            <p>The email explicitly states: "Please ensure you save all work and log out of the system by 9:45 PM on Saturday to avoid data loss." This directly answers the question. While the email mentions that project management systems will remain operational, this is not presented as a way to avoid data loss in the CRM system.</p>
+                            <p><strong>Key evidence:</strong> The clear instruction to "save all work and log out of the system by 9:45 PM on Saturday to avoid data loss."</p>
+                        </div>
+                        
+                        <div class="explanation-content chinese">
+                            <h4>📖 题目解析</h4>
+                            <p>正确答案: <span class="correct-answer">B. 在周六晚上9:45前保存工作并退出系统</span></p>
+                            <p>邮件明确说明："请确保在周六晚上9:45前保存所有工作并退出系统，以避免数据丢失。"这直接回答了问题。虽然邮件提到项目管理系统将保持运行，但这并不是避免CRM系统中数据丢失的方法。</p>
+                            <p><strong>关键证据：</strong> "在周六晚上9:45前保存所有工作并退出系统以避免数据丢失"的明确指示。</p>
+                        </div>
+                        
+                        <div class="language-switch">
+                            <button class="lang-btn active" data-lang="english" data-question="2" data-passage="1">English</button>
+                            <button class="lang-btn" data-lang="chinese" data-question="2" data-passage="1">中文</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Passage 2: Long Email - University Research Grant Announcement -->
+        <div class="container hidden" id="passage-2">
+            <div class="email-section">
+                <div class="section-title">📧 Email Reading</div>
+                <div class="current-passage">Passage 2 of 2 (Long Email - 3 questions)</div>
+                <div class="email-header">
+                    <h1>Undergraduate Research Grant Opportunities Announcement</h1>
+                    <div class="email-metadata">
+                        <div class="metadata-label">To:</div>
+                        <div class="metadata-value">undergraduate.students@research.edu</div>
+                        
+                        <div class="metadata-label">From:</div>
+                        <div class="metadata-value">research.funding@research.edu</div>
+                        
+                        <div class="metadata-label">Date:</div>
+                        <div class="metadata-value">April 12, 2025</div>
+                        
+                        <div class="metadata-label">Subject:</div>
+                        <div class="metadata-value">2025-2026 Undergraduate Research Grant Program</div>
+                    </div>
+                </div>
+                
+                <div class="email-body">
+                    <p>Dear Undergraduate Students,</p>
+                    
+                    <p>The Office of Undergraduate Research is pleased to announce the opening of applications for the 2025-2026 Undergraduate Research Grant Program. This initiative provides financial support for students engaged in independent research projects under faculty mentorship across all academic disciplines.</p>
+                    
+                    <p>Grant awards range from <span class="highlight">$500 to $3,000</span> per project and can be used to cover research-related expenses including materials, specialized software, participant compensation, and conference travel. A total of <span class="highlight">40 grants</span> will be awarded through a competitive review process conducted by faculty committees from relevant departments.</p>
+                    
+                    <p><strong>Key application requirements:</strong></p>
+                    <ul>
+                        <li>Full-time undergraduate status with minimum 3.2 cumulative GPA</li>
+                        <li>Detailed research proposal (5-8 pages) including methodology and timeline</li>
+                        <li>Letter of support from a faculty research advisor</li>
+                        <li>Proposed budget with justification for requested funds</li>
+                        <li>Completion of at least 60 credit hours by application deadline</li>
+                    </ul>
+                    
+                    <p>The application timeline is as follows: proposals must be submitted by <span class="highlight">October 15, 2025</span> through the online portal. Review committees will make decisions by December 10, with funding available for use from January 15, 2026. Award recipients will be required to present their research at the annual Undergraduate Research Symposium in April 2026.</p>
+                    
+                    <p>We strongly encourage interested students to attend one of our grant writing workshops scheduled throughout September. These sessions provide valuable guidance on developing competitive proposals and navigating the application process successfully.</p>
+                    
+                    <p>This is an exceptional opportunity to advance your academic interests and gain valuable research experience. For detailed guidelines and application materials, please visit the Undergraduate Research Office website.</p>
+                    
+                    <p>Sincerely,<br>
+                    <strong>Dr. Amanda Rodriguez</strong><br>
+                    Director, Office of Undergraduate Research</p>
+                </div>
+            </div>
+            
+            <div class="questions-section">
+                <div class="section-title">📝 Reading Comprehension Questions</div>
+                
+                <!-- Question 1 -->
+                <div class="question-container" id="question-2-1">
+                    <div class="question-title">
+                        <span class="question-number">1</span>
+                        <span>What is the main purpose of this email?</span>
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option" data-question="1" data-passage="2" data-option="A">
+                            <span class="option-letter">A</span>
+                            <span>To announce changes in undergraduate GPA requirements</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="2" data-option="B">
+                            <span class="option-letter">B</span>
+                            <span>To invite faculty to mentor undergraduate researchers</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="2" data-option="C">
+                            <span class="option-letter">C</span>
+                            <span>To announce the opening of undergraduate research grant applications</span>
+                        </div>
+                        <div class="option" data-question="1" data-passage="2" data-option="D">
+                            <span class="option-letter">D</span>
+                            <span>To report on the success of last year's grant recipients</span>
+                        </div>
+                    </div>
+                    
+                    <button class="check-btn hidden" data-question="1" data-passage="2">Check Answer</button>
+                    
+                    <div class="explanation" id="explanation-2-1">
+                        <div class="explanation-content english">
+                            <h4>📖 Explanation</h4>
+                            <p>Correct Answer: <span class="correct-answer">C. To announce the opening of undergraduate research grant applications</span></p>
+                            <p>The email begins by stating: "The Office of Undergraduate Research is pleased to announce the opening of applications for the 2025-2026 Undergraduate Research Grant Program." The subject line also confirms this purpose. While the email mentions faculty mentorship and GPA requirements, these are details about the program, not the main purpose of the email.</p>
+                            <p><strong>Key evidence:</strong> The opening sentence explicitly announces "the opening of applications" for the grant program.</p>
+                        </div>
+                        
+                        <div class="explanation-content chinese">
+                            <h4>📖 题目解析</h4>
+                            <p>正确答案: <span class="correct-answer">C. 宣布本科生研究资助申请开放</span></p>
+                            <p>邮件开头说明："本科生研究办公室很高兴地宣布2025-2026年本科生研究资助计划的申请开放。"主题行也证实了这一目的。虽然邮件提到了教师指导和平GPA要求，但这些是有关计划的详细信息，而不是邮件的主要目的。</p>
+                            <p><strong>关键证据：</strong> 开头句子明确宣布资助计划的"申请开放"。</p>
+                        </div>
+                        
+                        <div class="language-switch">
+                            <button class="lang-btn active" data-lang="english" data-question="1" data-passage="2">English</button>
+                            <button class="lang-btn" data-lang="chinese" data-question="1" data-passage="2">中文</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question 2 -->
+                <div class="question-container hidden" id="question-2-2">
+                    <div class="question-title">
+                        <span class="question-number">2</span>
+                        <span>What is the range of grant awards mentioned in the email?</span>
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option" data-question="2" data-passage="2" data-option="A">
+                            <span class="option-letter">A</span>
+                            <span>$300 to $2,500 per project</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="2" data-option="B">
+                            <span class="option-letter">B</span>
+                            <span>$500 to $3,000 per project</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="2" data-option="C">
+                            <span class="option-letter">C</span>
+                            <span>$1,000 to $5,000 per project</span>
+                        </div>
+                        <div class="option" data-question="2" data-passage="2" data-option="D">
+                            <span class="option-letter">D</span>
+                            <span>$750 to $2,500 per project</span>
+                        </div>
+                    </div>
+                    
+                    <button class="check-btn hidden" data-question="2" data-passage="2">Check Answer</button>
+                    
+                    <div class="explanation" id="explanation-2-2">
+                        <div class="explanation-content english">
+                            <h4>📖 Explanation</h4>
+                            <p>Correct Answer: <span class="correct-answer">B. $500 to $3,000 per project</span></p>
+                            <p>The email clearly states: "Grant awards range from $500 to $3,000 per project." This is the exact range mentioned. The other amounts are not mentioned in the email.</p>
+                            <p><strong>Key evidence:</strong> The explicit statement about grant range: "$500 to $3,000 per project."</p>
+                        </div>
+                        
+                        <div class="explanation-content chinese">
+                            <h4>📖 题目解析</h4>
+                            <p>正确答案: <span class="correct-answer">B. 每个项目500至3,000美元</span></p>
+                            <p>邮件明确说明："资助金额为每个项目500至3,000美元。"这是提到的确切范围。邮件中未提及其他金额。</p>
+                            <p><strong>关键证据：</strong> 关于资助范围的明确声明："每个项目500至3,000美元。"</p>
+                        </div>
+                        
+                        <div class="language-switch">
+                            <button class="lang-btn active" data-lang="english" data-question="2" data-passage="2">English</button>
+                            <button class="lang-btn" data-lang="chinese" data-question="2" data-passage="2">中文</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question 3 -->
+                <div class="question-container hidden" id="question-2-3">
+                    <div class="question-title">
+                        <span class="question-number">3</span>
+                        <span>According to the email, what is the application deadline for the research grant proposals?</span>
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option" data-question="3" data-passage="2" data-option="A">
+                            <span class="option-letter">A</span>
+                            <span>September 30, 2025</span>
+                        </div>
+                        <div class="option" data-question="3" data-passage="2" data-option="B">
+                            <span class="option-letter">B</span>
+                            <span>October 15, 2025</span>
+                        </div>
+                        <div class="option" data-question="3" data-passage="2" data-option="C">
+                            <span class="option-letter">C</span>
+                            <span>December 10, 2025</span>
+                        </div>
+                        <div class="option" data-question="3" data-passage="2" data-option="D">
+                            <span class="option-letter">D</span>
+                            <span>January 15, 2026</span>
+                        </div>
+                    </div>
+                    
+                    <button class="check-btn hidden" data-question="3" data-passage="2">Check Answer</button>
+                    
+                    <div class="explanation" id="explanation-2-3">
+                        <div class="explanation-content english">
+                            <h4>📖 Explanation</h4>
+                            <p>Correct Answer: <span class="correct-answer">B. October 15, 2025</span></p>
+                            <p>The email states: "proposals must be submitted by October 15, 2025 through the online portal." This is the application deadline. December 10 is when decisions will be made, January 15 is when funding becomes available, and September is when workshops are scheduled but not the application deadline.</p>
+                            <p><strong>Key evidence:</strong> The explicit deadline "by October 15, 2025" for proposal submission.</p>
+                        </div>
+                        
+                        <div class="explanation-content chinese">
+                            <h4>📖 题目解析</h4>
+                            <p>正确答案: <span class="correct-answer">B. 2025年10月15日</span></p>
+                            <p>邮件说明："提案必须在2025年10月15日前通过在线门户提交。"这是申请截止日期。12月10日是做出决定的日期，1月15日是资金可用的日期，9月是研讨会安排的日期，但不是申请截止日期。</p>
+                            <p><strong>关键证据：</strong> 提案提交的明确截止日期"2025年10月15日前"。</p>
+                        </div>
+                        
+                        <div class="language-switch">
+                            <button class="lang-btn active" data-lang="english" data-question="3" data-passage="2">English</button>
+                            <button class="lang-btn" data-lang="chinese" data-question="3" data-passage="2">中文</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prev-passage-btn" disabled>← Previous Passage</button>
+            <button class="nav-btn" id="prev-question-btn" disabled>← Previous Question</button>
+            <button class="nav-btn" id="next-question-btn">Next Question →</button>
+            <button class="nav-btn submit-btn" id="submit-btn" disabled>Submit All Answers</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 状态管理
+            const state = {
+                currentPassage: 1,
+                currentQuestion: 1,
+                totalPassages: 2,
+                questionsPerPassage: [2, 3], // 每个文章的题目数量
+                submitted: false,
+                timerRunning: true,
+                timeRemaining: 180, // 3分钟 = 180秒
+                userAnswers: {
+                    1: {}, // 文章1的答案
+                    2: {}  // 文章2的答案
+                },
+                // 正确答案
+                correctAnswers: {
+                    1: {1: 'B', 2: 'B'}, // 文章1的正确答案
+                    2: {1: 'C', 2: 'B', 3: 'B'} // 文章2的正确答案
+                },
+                answeredCount: 0
+            };
+            
+            // 初始化计时器
+            let timerInterval = setInterval(updateTimer, 1000);
+            
+            // 更新计时器显示
+            function updateTimer() {
+                if (!state.timerRunning) return;
+                
+                state.timeRemaining--;
+                
+                if (state.timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    state.timeRemaining = 0;
+                    state.timerRunning = false;
+                    document.getElementById('timer').classList.add('overdue');
+                    
+                    if (!state.submitted) {
+                        submitAnswers();
+                    }
+                }
+                
+                const minutes = Math.floor(state.timeRemaining / 60);
+                const seconds = state.timeRemaining % 60;
+                const timeDisplay = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                document.getElementById('time-display').textContent = timeDisplay;
+                
+                // 超时显示
+                if (state.timeRemaining < 0) {
+                    const overdueMinutes = Math.floor(-state.timeRemaining / 60);
+                    const overdueSeconds = -state.timeRemaining % 60;
+                    document.getElementById('time-display').textContent = `+${overdueMinutes}:${overdueSeconds.toString().padStart(2, '0')}`;
+                }
+            }
+            
+            // 更新进度显示
+            function updateProgress() {
+                document.getElementById('current-passage').textContent = `${state.currentPassage}/${state.totalPassages}`;
+                document.getElementById('current-question').textContent = 
+                    `${state.currentQuestion}/${state.questionsPerPassage[state.currentPassage - 1]}`;
+                
+                // 计算已回答题目数量
+                let answered = 0;
+                for (let passage = 1; passage <= state.totalPassages; passage++) {
+                    for (let q = 1; q <= state.questionsPerPassage[passage - 1]; q++) {
+                        if (state.userAnswers[passage] && state.userAnswers[passage][q]) {
+                            answered++;
+                        }
+                    }
+                }
+                state.answeredCount = answered;
+                document.getElementById('answered-count').textContent = 
+                    `${answered}/${state.questionsPerPassage[0] + state.questionsPerPassage[1]}`;
+                
+                // 更新提交按钮状态
+                const totalQuestions = state.questionsPerPassage[0] + state.questionsPerPassage[1];
+                document.getElementById('submit-btn').disabled = answered < totalQuestions;
+            }
+            
+            // 显示指定文章和问题
+            function showPassageAndQuestion(passage, question) {
+                // 隐藏所有文章
+                document.querySelectorAll('.container').forEach(container => {
+                    container.classList.add('hidden');
+                });
+                
+                // 显示当前文章
+                document.getElementById(`passage-${passage}`).classList.remove('hidden');
+                
+                // 隐藏当前文章的所有问题
+                const questionContainers = document.querySelectorAll(`#passage-${passage} .question-container`);
+                questionContainers.forEach(container => {
+                    container.classList.add('hidden');
+                });
+                
+                // 显示当前问题
+                document.getElementById(`question-${passage}-${question}`).classList.remove('hidden');
+                
+                // 更新状态
+                state.currentPassage = passage;
+                state.currentQuestion = question;
+                
+                // 更新导航按钮状态
+                updateNavigationButtons();
+                
+                // 更新进度显示
+                updateProgress();
+                
+                // 如果已提交，显示当前问题的反馈
+                if (state.submitted) {
+                    showQuestionFeedback(passage, question);
+                }
+            }
+            
+            // 更新导航按钮状态
+            function updateNavigationButtons() {
+                const prevPassageBtn = document.getElementById('prev-passage-btn');
+                const prevQuestionBtn = document.getElementById('prev-question-btn');
+                const nextQuestionBtn = document.getElementById('next-question-btn');
+                
+                // 上一篇文章按钮
+                prevPassageBtn.disabled = state.currentPassage === 1;
+                
+                // 上一题按钮
+                prevQuestionBtn.disabled = state.currentPassage === 1 && state.currentQuestion === 1;
+                
+                // 下一题按钮
+                const currentPassageQuestions = state.questionsPerPassage[state.currentPassage - 1];
+                const isLastQuestion = state.currentQuestion === currentPassageQuestions;
+                const isLastPassage = state.currentPassage === state.totalPassages;
+                
+                nextQuestionBtn.disabled = isLastQuestion && isLastPassage;
+                nextQuestionBtn.textContent = isLastQuestion && !isLastPassage ? 
+                    'Next Passage →' : 'Next Question →';
+            }
+            
+            // 显示问题反馈（提交后）
+            function showQuestionFeedback(passage, question) {
+                const questionContainer = document.getElementById(`question-${passage}-${question}`);
+                const options = questionContainer.querySelectorAll('.option');
+                const checkBtn = questionContainer.querySelector('.check-btn');
+                const explanation = document.getElementById(`explanation-${passage}-${question}`);
+                
+                // 显示检查答案按钮
+                checkBtn.classList.remove('hidden');
+                
+                // 高亮显示正确答案和用户答案
+                const correctAnswer = state.correctAnswers[passage][question];
+                const userAnswer = state.userAnswers[passage] ? state.userAnswers[passage][question] : null;
+                
+                options.forEach(option => {
+                    const optionLetter = option.getAttribute('data-option');
+                    
+                    // 禁用选项
+                    option.classList.add('disabled');
+                    
+                    // 高亮正确答案
+                    if (optionLetter === correctAnswer) {
+                        option.classList.add('correct');
+                    }
+                    
+                    // 高亮用户错误答案
+                    if (userAnswer && optionLetter === userAnswer && optionLetter !== correctAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                // 显示反馈信息
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = userAnswer === correctAnswer ? 'feedback-correct' : 'feedback-incorrect';
+                feedbackDiv.innerHTML = userAnswer === correctAnswer ? 
+                    '✓ Correct! Well done.' : 
+                    '✗ Incorrect. Please review the explanation.';
+                
+                // 移除可能存在的旧反馈
+                const oldFeedback = checkBtn.previousElementSibling;
+                if (oldFeedback && (oldFeedback.classList.contains('feedback-correct') || oldFeedback.classList.contains('feedback-incorrect'))) {
+                    oldFeedback.remove();
+                }
+                
+                checkBtn.insertAdjacentElement('beforebegin', feedbackDiv);
+                
+                // 自动展开解释
+                explanation.classList.add('show');
+            }
+            
+            // 提交所有答案
+            function submitAnswers() {
+                if (state.submitted) return;
+                
+                state.submitted = true;
+                state.timerRunning = false;
+                clearInterval(timerInterval);
+                
+                // 禁用所有选项
+                document.querySelectorAll('.option').forEach(option => {
+                    option.classList.add('disabled');
+                    option.style.pointerEvents = 'none';
+                });
+                
+                // 禁用导航按钮（提交按钮除外）
+                document.getElementById('prev-passage-btn').disabled = true;
+                document.getElementById('prev-question-btn').disabled = true;
+                document.getElementById('next-question-btn').disabled = true;
+                document.getElementById('submit-btn').disabled = true;
+                document.getElementById('submit-btn').textContent = 'Submitted';
+                
+                // 显示所有问题的反馈
+                for (let passage = 1; passage <= state.totalPassages; passage++) {
+                    for (let question = 1; question <= state.questionsPerPassage[passage - 1]; question++) {
+                        showQuestionFeedback(passage, question);
+                    }
+                }
+                
+                // 计算并显示总分
+                let totalCorrect = 0;
+                let totalQuestions = 0;
+                
+                for (let passage = 1; passage <= state.totalPassages; passage++) {
+                    for (let question = 1; question <= state.questionsPerPassage[passage - 1]; question++) {
+                        totalQuestions++;
+                        const userAnswer = state.userAnswers[passage] ? state.userAnswers[passage][question] : null;
+                        if (userAnswer === state.correctAnswers[passage][question]) {
+                            totalCorrect++;
+                        }
+                    }
+                }
+                
+                // 显示总分弹窗
+                setTimeout(() => {
+                    alert(`Test submitted!\n\nYour score: ${totalCorrect}/${totalQuestions}\nPercentage: ${Math.round((totalCorrect / totalQuestions) * 100)}%\n\nTime used: ${formatTimeUsed(180 - state.timeRemaining)}`);
+                }, 500);
+            }
+            
+            // 格式化使用的时间
+            function formatTimeUsed(secondsUsed) {
+                const minutes = Math.floor(secondsUsed / 60);
+                const seconds = secondsUsed % 60;
+                return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // 事件监听器：选项选择
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    if (state.submitted) return;
+                    
+                    const passage = parseInt(this.getAttribute('data-passage'));
+                    const question = parseInt(this.getAttribute('data-question'));
+                    const selectedOption = this.getAttribute('data-option');
+                    
+                    // 移除同一问题下其他选项的选中状态
+                    document.querySelectorAll(`.option[data-passage="${passage}"][data-question="${question}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 选中当前选项
+                    this.classList.add('selected');
+                    
+                    // 保存用户答案
+                    if (!state.userAnswers[passage]) {
+                        state.userAnswers[passage] = {};
+                    }
+                    state.userAnswers[passage][question] = selectedOption;
+                    
+                    // 更新进度
+                    updateProgress();
+                });
+            });
+            
+            // 事件监听器：检查答案按钮（提交后显示解析）
+            document.querySelectorAll('.check-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!state.submitted) return;
+                    
+                    const passage = parseInt(this.getAttribute('data-passage'));
+                    const question = parseInt(this.getAttribute('data-question'));
+                    const explanation = document.getElementById(`explanation-${passage}-${question}`);
+                    
+                    explanation.classList.toggle('show');
+                });
+            });
+            
+            // 事件监听器：语言切换按钮
+            document.querySelectorAll('.lang-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const passage = parseInt(this.getAttribute('data-passage'));
+                    const question = parseInt(this.getAttribute('data-question'));
+                    const lang = this.getAttribute('data-lang');
+                    
+                    // 更新按钮激活状态
+                    document.querySelectorAll(`.lang-btn[data-passage="${passage}"][data-question="${question}"]`).forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 切换对应语言的解析内容
+                    const explanationDiv = document.getElementById(`explanation-${passage}-${question}`);
+                    const englishContent = explanationDiv.querySelector('.explanation-content.english');
+                    const chineseContent = explanationDiv.querySelector('.explanation-content.chinese');
+                    
+                    if (lang === 'english') {
+                        englishContent.style.display = 'block';
+                        chineseContent.style.display = 'none';
+                    } else {
+                        englishContent.style.display = 'none';
+                        chineseContent.style.display = 'block';
+                    }
+                });
+            });
+            
+            // 事件监听器：导航按钮
+            document.getElementById('prev-passage-btn').addEventListener('click', function() {
+                if (state.currentPassage > 1) {
+                    showPassageAndQuestion(state.currentPassage - 1, 1);
+                }
+            });
+            
+            document.getElementById('prev-question-btn').addEventListener('click', function() {
+                if (state.currentQuestion > 1) {
+                    showPassageAndQuestion(state.currentPassage, state.currentQuestion - 1);
+                } else if (state.currentPassage > 1) {
+                    const prevPassageQuestions = state.questionsPerPassage[state.currentPassage - 2];
+                    showPassageAndQuestion(state.currentPassage - 1, prevPassageQuestions);
+                }
+            });
+            
+            document.getElementById('next-question-btn').addEventListener('click', function() {
+                const currentPassageQuestions = state.questionsPerPassage[state.currentPassage - 1];
+                
+                if (state.currentQuestion < currentPassageQuestions) {
+                    showPassageAndQuestion(state.currentPassage, state.currentQuestion + 1);
+                } else if (state.currentPassage < state.totalPassages) {
+                    showPassageAndQuestion(state.currentPassage + 1, 1);
+                }
+            });
+            
+            document.getElementById('submit-btn').addEventListener('click', submitAnswers);
+            
+            // 初始化显示
+            showPassageAndQuestion(1, 1);
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
